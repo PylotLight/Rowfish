@@ -75,21 +75,17 @@ jobs:
           fail_on_unmatched_files: true
           prerelease: ${{ contains(github.ref_name, '-') }}
 
-  # This repo doubles as the Homebrew tap (brew taps any repo with a Casks/
-  # dir via `brew tap pylotlight/rowfish <url>`). The job updates
-  # Casks/rowfish.rb on main with the built-in GITHUB_TOKEN, no extra
-  # secrets. Token pushes don't re-trigger workflows, so no loop.
+  # The cask lives in the shared tap (PylotLight/homebrew-tap, tapped as
+  # `pylotlight/tap`); scripts/update-tap.ts clones it with
+  # HOMEBREW_TAP_TOKEN, commits `rowfish X.Y.Z` and pushes. Like before, this
+  # runs for prereleases too, so brew users get the test build.
   homebrew:
     name: "Rowfish · Release · homebrew cask · ${{ github.ref_name }}"
     needs: publish
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: main
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: .bun-version
@@ -105,20 +101,10 @@ jobs:
             echo "version=$version"
             echo "sha256=$(shasum -a 256 "dist/Rowfish-${version}-mac-arm64.zip" | cut -d ' ' -f 1)"
           } >> "$GITHUB_OUTPUT"
-      - name: Render cask
+      - name: Update homebrew tap cask
+        env:
+          HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
         run: |
-          bun scripts/render-cask.ts \
+          bun scripts/update-tap.ts \
             --version "${{ steps.meta.outputs.version }}" \
-            --sha256 "${{ steps.meta.outputs.sha256 }}" \
-            --out Casks/rowfish.rb
-      - name: Commit and push cask update
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Casks/rowfish.rb
-          if git diff --cached --quiet; then
-            echo "cask already up to date"
-          else
-            git commit -m "chore(tap): rowfish ${{ steps.meta.outputs.version }}"
-            git push
-          fi
+            --sha256-arm64 "${{ steps.meta.outputs.sha256 }}"

@@ -28,7 +28,7 @@ The Mac targets already enable hardened runtime and use `build/entitlements.mac.
 
 ## Homebrew
 
-This repo doubles as the Homebrew tap (`brew tap pylotlight/rowfish https://github.com/PylotLight/Rowfish.git`, then `brew install --cask rowfish`). After a release publishes (including prereleases), the `homebrew` job in `release.yml` renders `Casks/rowfish.rb` from `Casks/rowfish.rb.tmpl` with the new version and the arm64 zip SHA-256 and pushes it to main. Edit the template, never the rendered file.
+The cask lives in the shared tap repo, `PylotLight/homebrew-tap` (`brew tap pylotlight/tap`, then `brew install --cask rowfish`). After a release publishes (including prereleases), the `homebrew` job in `release.yml` runs `scripts/update-tap.ts`, which renders `Casks/rowfish.rb` from `Casks/rowfish.rb.tmpl` with the new version and the arm64 zip SHA-256 and pushes it to the tap using the `HOMEBREW_TAP_TOKEN` secret. This repo no longer carries `Casks/rowfish.rb` — only its template. Edit the template, never the rendered file.
 
 ## Verification and preview workflows
 

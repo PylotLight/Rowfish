@@ -11,7 +11,7 @@ Rowfish brings persistent SQL tabs, a searchable server explorer, schema-aware a
 **Homebrew (macOS, Apple Silicon):**
 
 ```bash
-brew tap pylotlight/rowfish https://github.com/PylotLight/Rowfish.git
+brew tap pylotlight/tap
 brew install --cask rowfish
 xattr -cr /Applications/Rowfish.app
 ```
