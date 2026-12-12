@@ -37,6 +37,7 @@
       "package.json"
     ],
     "mac": {
+      "identity": "Lochy Local Code Signing",
       "icon": "build/icon.icns",
       "category": "public.app-category.developer-tools",
       "hardenedRuntime": true,
