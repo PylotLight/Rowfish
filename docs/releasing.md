@@ -4,9 +4,9 @@ Rowfish separates verification, preview artifacts, dependency-update PRs and int
 
 ## Manual Mac test package
 
-After `.github/workflows/mac-package.yml` is on the repository's default branch, open **Actions → mac-package → Run workflow** and choose a branch. It runs tests, type checks and a native macOS package build, then uploads unsigned DMG/ZIP files for Apple Silicon (`arm64`) as a temporary workflow artifact. This does **not** create a GitHub Release. Artifacts are retained for 14 days.
+After `.github/workflows/mac-package.yml` is on the repository's default branch, open **Actions → mac-package → Run workflow** and choose a branch. It runs tests, type checks and a native macOS package build, then uploads signed DMG/ZIP files for Apple Silicon (`arm64`) as a temporary workflow artifact. This does **not** create a GitHub Release. Artifacts are retained for 14 days.
 
-The workflow has no signing secrets. It sets `CSC_IDENTITY_AUTO_DISCOVERY=false` and packages unsigned test builds. To install them locally, download the artifact from the completed workflow run and use the normal macOS first-open flow; if Gatekeeper quarantines the app, follow Apple's local-development guidance before opening it. Do not distribute unsigned artifacts as a finished product.
+The workflow signs with the same stable self-signed identity as releases (the `CSC_LINK` / `CSC_KEY_PASSWORD` secrets; see "Signing and distribution" below), so this smoke build mirrors a release artifact. To install one locally, download it from the completed workflow run and use the normal macOS first-open flow; it is signed but not notarized, so Gatekeeper may still block a quarantined copy. Do not distribute these test artifacts as a finished product.
 
 ## Tagged GitHub release
 
@@ -24,7 +24,7 @@ Replace `0.1.0` with the version in `package.json`. The tag push is the publishi
 
 ## Signing and distribution
 
-The Mac targets already enable hardened runtime and use `build/entitlements.mac.plist`. They remain unsigned by default. Developer ID signing and notarization can be added later by configuring the app owner's signing credentials in GitHub Actions; Rowfish does not store or request signing secrets.
+The Mac targets enable hardened runtime and use `build/entitlements.mac.plist`, and builds are signed with a stable self-signed identity ("Lochy Local Code Signing") supplied to electron-builder via the `CSC_LINK` / `CSC_KEY_PASSWORD` GitHub secrets in `release.yml` and `mac-package.yml`. The stable identity keeps keychain items valid across updates instead of re-prompting on every rebuild. It is not notarized and carries no Apple trust, so the first-open Gatekeeper flow for quarantined downloads is unchanged. A paid Developer ID cert can replace the `CSC_*` secret values later (plus notarization secrets) with no workflow changes.
 
 ## Homebrew
 
@@ -37,4 +37,4 @@ The cask lives in the shared tap repo, `PylotLight/homebrew-tap` (`brew tap pylo
 - **windows build (`windows-build.yml`)** produces unsigned, experimental Windows ZIP artifacts for x64, arm64 or both on demand. Workflow-file pull requests build x64. This is a packaging smoke path, not completed native Windows product QA; it does not change Mac release publishing.
 - **Electron bump (`electron-bump.yml`)** checks the latest stable Electron weekly or a manually selected stable version. It rejects downgrades, updates only the Electron pin plus lockfile, and opens/reuses an update PR without auto-merging. Dry-run never changes remote state. The job explicitly dispatches verification because GITHUB_TOKEN-created PRs do not trigger recursive CI. The repository must allow Actions to create pull requests.
 
-These workflows have been edited and validated locally. Committing/pushing them is necessary before GitHub can execute them; local validation is not a successful remote run. Signing/notarization and native platform smoke checks remain separate.
+These workflows have been edited and validated locally. Committing/pushing them is necessary before GitHub can execute them; local validation is not a successful remote run. Notarization and native platform smoke checks remain separate.
