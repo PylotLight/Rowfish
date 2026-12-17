@@ -43,7 +43,7 @@ jobs:
           security create-keychain -p ci-signing "$KC"
           security unlock-keychain -p ci-signing "$KC"
           security import "$RUNNER_TEMP/signing.p12" -k "$KC" -P "$CSC_KEY_PASSWORD" -T /usr/bin/codesign -A
-          security find-certificate -a -p -c "Lochy Local Code Signing" "$KC" > "$RUNNER_TEMP/signing.pem"
+          security find-certificate -a -p -c "Fish Apps Release Signing" "$KC" > "$RUNNER_TEMP/signing.pem"
           security add-trusted-cert -p codeSign "$RUNNER_TEMP/signing.pem" &
           cert_pid=$!
           ( sleep 60; kill "$cert_pid" 2>/dev/null ) &
@@ -55,13 +55,13 @@ jobs:
             echo "user-domain trust failed or timed out; falling back to sudo admin-domain trust"
             sudo security add-trusted-cert -d -p codeSign "$RUNNER_TEMP/signing.pem"
           fi
-          security find-identity -v -p codesigning "$KC" | grep -F "Lochy Local Code Signing" >/dev/null || { echo "::error::signing identity is not valid after the trust step"; exit 1; }
+          security find-identity -v -p codesigning "$KC" | grep -F "Fish Apps Release Signing" >/dev/null || { echo "::error::signing identity is not valid after the trust step"; exit 1; }
           security delete-keychain "$KC"
           rm -f "$RUNNER_TEMP/signing.p12" "$RUNNER_TEMP/signing.pem"
       - name: package Mac apps
         run: bun run dist:ci
         env:
-          # Same stable self-signed identity as release.yml ("Lochy Local Code
+          # Same stable self-signed identity as release.yml ("Fish Apps Release
           # Signing", not notarized) so this smoke build mirrors a release.
           CSC_LINK: ${{ secrets.CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}

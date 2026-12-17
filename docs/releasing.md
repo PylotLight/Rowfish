@@ -24,7 +24,7 @@ Replace `0.1.0` with the version in `package.json`. The tag push is the publishi
 
 ## Signing and distribution
 
-The Mac targets enable hardened runtime and use `build/entitlements.mac.plist`, and builds are signed with a stable self-signed identity ("Lochy Local Code Signing") supplied to electron-builder via the `CSC_LINK` / `CSC_KEY_PASSWORD` GitHub secrets in `release.yml` and `mac-package.yml`. The stable identity keeps keychain items valid across updates instead of re-prompting on every rebuild. It is not notarized and carries no Apple trust, so the first-open Gatekeeper flow for quarantined downloads is unchanged. A paid Developer ID cert can replace the `CSC_*` secret values later (plus notarization secrets) with no workflow changes.
+The Mac targets enable hardened runtime and use `build/entitlements.mac.plist`, and builds are signed with a stable self-signed identity ("Fish Apps Release Signing") supplied to electron-builder via the `CSC_LINK` / `CSC_KEY_PASSWORD` GitHub secrets in `release.yml` and `mac-package.yml`. The stable identity keeps keychain items valid across updates instead of re-prompting on every rebuild. It is not notarized and carries no Apple trust, so the first-open Gatekeeper flow for quarantined downloads is unchanged. A paid Developer ID cert can replace the `CSC_*` secret values later (plus notarization secrets) with no workflow changes.
 
 ## Homebrew
 
